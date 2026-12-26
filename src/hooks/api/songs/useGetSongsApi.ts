@@ -1,11 +1,11 @@
 import type { Song } from '@prisma/client';
 import { useCallback, useMemo, useState } from 'react';
 import useSWRImmutable from 'swr/immutable';
-import urlcat from 'urlcat';
 
 import type { GetSongsApiRequest } from '../../../pages/api/songs';
 import type { ApiResponse } from '../../../types/api';
 import { fetcher } from '../../../utils/fetcher';
+import { withQuery } from '../../../utils/withQuery';
 
 type Props = {
   request?: GetSongsApiRequest;
@@ -14,7 +14,7 @@ type Props = {
 export function useGetSongsApi({ request }: Props = {}) {
   const [isLoading, setLoading] = useState(false);
 
-  const url = useMemo(() => urlcat('/api/songs', request ?? {}), [request]);
+  const url = useMemo(() => withQuery('/api/songs', request), [request]);
 
   const { data, mutate } = useSWRImmutable<ApiResponse<Song[]>>(url, fetcher);
 

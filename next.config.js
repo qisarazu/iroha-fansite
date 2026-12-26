@@ -36,10 +36,10 @@ module.exports = withSentryConfig(module.exports, {
   project: process.env.SENTRY_PROJECT,
   silent: !process.env.CI,
   widenClientFileUpload: true,
+  bundleSizeOptimizations: {
+    excludeDebugStatements: true,
+  },
   webpack: {
     automaticVercelMonitors: true,
-    treeshake: {
-      removeDebugLogging: true,
-    },
   },
 });

@@ -5,8 +5,8 @@
   "private": true,
   "scripts": {
     "postinstall": "prisma generate",
-    "dev": "next dev --webpack",
-    "build": "next build --webpack",
+    "dev": "next dev",
+    "build": "next build",
     "start": "next start",
     "lint": "eslint src",
     "lint:fix": "eslint src --fix",
@@ -24,7 +24,7 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "chromatic": "npx chromatic --project-token=40e407e6fabc",
-    "vercel-build": "prisma generate && prisma migrate deploy && next build --webpack",
+    "vercel-build": "prisma generate && prisma migrate deploy && next build",
     "plop": "plop",
     "integration:start": "supabase start --workdir integration -x imgproxy,postgres-meta",
     "integration:test": "node scripts/integration-test.mjs",
@@ -75,7 +75,6 @@
     "sass": "^1.69.5",
     "sharp": "^0.35.6",
     "swr": "^2.2.4",
-    "urlcat": "^3.1.0",
     "uuid": "^9.0.1",
     "zod": "^4.6.7"
   },

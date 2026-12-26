@@ -15,7 +15,6 @@
     "esModuleInterop": true,
     "module": "esnext",
     "moduleResolution": "bundler",
-    "paths": { "urlcat": ["./node_modules/urlcat/dist/index.d.ts"] },
     "resolveJsonModule": true,
     "jsx": "react-jsx",
     "noUnusedParameters": true,

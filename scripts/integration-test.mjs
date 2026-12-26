@@ -1,6 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { constants, cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -198,7 +198,11 @@ async function main() {
       });
     }
   }
-  symlinkSync(path.join(root, 'node_modules'), path.join(tempDir, 'node_modules'), 'dir');
+  // Turbopack only resolves files within its project root.
+  cpSync(path.join(root, 'node_modules'), path.join(tempDir, 'node_modules'), {
+    recursive: true,
+    mode: constants.COPYFILE_FICLONE,
+  });
   const appEnv = {
     PATH: process.env.PATH,
     HOME: process.env.HOME,
@@ -221,7 +225,7 @@ async function main() {
   console.log('Starting isolated Next.js test server on port 3001...');
   app = spawn(
     process.execPath,
-    [path.join(root, 'node_modules/next/dist/bin/next'), 'dev', '--webpack', '-p', String(appPort), '-H', '127.0.0.1'],
+    [path.join(root, 'node_modules/next/dist/bin/next'), 'dev', '-p', String(appPort), '-H', '127.0.0.1'],
     {
       cwd: tempDir,
       env: appEnv,
