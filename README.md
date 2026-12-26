@@ -23,6 +23,26 @@
 1. If you need sample data, run: `$ npm run db:seed`
 1. `$ npm run dev`
 
+## テスト
+
+依存関係のインストール後、次を実行します。
+
+```sh
+npm run type-check
+npm run lint
+npm test
+npm run integration:start
+npm run integration:test
+npm run integration:stop
+npm run test:e2e
+```
+
+単体テストは外部サービスをモックします。結合テストは専用のローカル Supabase と一時データを使い、終了時に後片付けします。E2E は固定データを使い、外部通信への依存を抑えます。
+
+結合テスト用 SQL はローカル専用です。本番設定を確認した時点のスナップショットに、テスト対象の変更を加えて使用します。本番へ適用しません。
+
+E2E と画像差分は対応環境で実行してください。画像差分を更新する際は、意図した表示変更を確認してから基準画像を更新します。
+
 ## Sentry の設定
 
 Sentry を使う場合は、デプロイ先またはローカルの環境変数に以下を設定してください。未設定の場合、Sentry は初期化されません。

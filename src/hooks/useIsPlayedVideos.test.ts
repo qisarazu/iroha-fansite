@@ -5,7 +5,7 @@ import { describe, expect, test } from 'vitest';
 
 import { useIsPlayedVideos, VALID_TIME } from './useIsPlayedVideos';
 
-describe('useIsPlayedVideos', () => {
+describe('再生済み動画の判定', () => {
   test('有効日数以内であれば true が返る', () => {
     MockDate.set('2020-01-01T00:00:00.000Z');
     const { result } = renderHook(() => useIsPlayedVideos());

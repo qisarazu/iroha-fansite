@@ -8,3 +8,9 @@ test-results/
 .vercel
 tsconfig.tsbuildinfo
 build-storybook.log
+
+# Keep the isolated integration-test Supabase configuration in version control.
+!integration/supabase/
+integration/supabase/*
+!integration/supabase/config.toml
+!integration/supabase/policies.sql

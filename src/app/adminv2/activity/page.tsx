@@ -6,13 +6,16 @@ import { getActivities } from '../../../services/activities/server';
 import { CreateForm } from './components/CreateForm';
 import { List } from './components/List/List';
 
+export const dynamic = 'force-dynamic';
+
 export default async function Page() {
   const supabase = createServerComponentClient({ cookies });
   const {
-    data: { session },
-  } = await supabase.auth.getSession();
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
 
-  if (session?.user.id !== process.env.ADMIN_UUID) {
+  if (error || !user || !process.env.ADMIN_UUID || user.id !== process.env.ADMIN_UUID) {
     redirect('/');
   }
 

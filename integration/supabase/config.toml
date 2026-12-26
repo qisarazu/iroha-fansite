@@ -1,0 +1,34 @@
+# Dedicated local stack for integration tests. Never link this project to Supabase Cloud.
+project_id = "iroha-fansite-integration"
+
+[api]
+port = 55431
+
+[db]
+port = 55432
+shadow_port = 55430
+major_version = 17
+
+[db.seed]
+enabled = false
+
+[realtime]
+enabled = false
+
+[studio]
+enabled = false
+
+[inbucket]
+enabled = false
+
+[analytics]
+enabled = false
+
+[edge_runtime]
+enabled = false
+
+[auth]
+site_url = "http://127.0.0.1:3001"
+
+[auth.email]
+enable_confirmations = false

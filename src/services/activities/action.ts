@@ -33,6 +33,15 @@ type State = {
 };
 
 export async function createActivityAction(_: State, formData: FormData): Promise<State> {
+  const supabase = createServerActionClient({ cookies });
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+  if (error || !user || !process.env.ADMIN_UUID || user.id !== process.env.ADMIN_UUID) {
+    throw new Error('Unauthorized');
+  }
+
   const validatedFields = schema.safeParse(Object.fromEntries(formData.entries()));
 
   if (!validatedFields.success) {
@@ -41,8 +50,6 @@ export async function createActivityAction(_: State, formData: FormData): Promis
 
   const thumbnailBuffer = await validatedFields.data.thumbnail.arrayBuffer();
   const thumbnail = await sharp(thumbnailBuffer).resize({ height: 90, fit: 'contain' }).toFormat('webp').toBuffer();
-
-  const supabase = createServerActionClient({ cookies });
 
   try {
     const res = await supabase.storage.from('activity-thumbnail').upload(`${nanoid()}.webp`, thumbnail, {
@@ -76,6 +83,14 @@ export async function createActivityAction(_: State, formData: FormData): Promis
 }
 
 export async function deleteActivityAction(params: DeleteActivityParams) {
+  const supabase = createServerActionClient({ cookies });
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+  if (error || !user || !process.env.ADMIN_UUID || user.id !== process.env.ADMIN_UUID) {
+    throw new Error('Unauthorized');
+  }
   await deleteActivity(params);
   revalidatePath('/adminv2/activity');
 }

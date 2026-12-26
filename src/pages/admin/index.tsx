@@ -20,13 +20,14 @@ type Props = {
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const supabase = createPagesServerClient(ctx);
   const {
-    data: { session },
-  } = await supabase.auth.getSession();
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
 
   return {
     props: {
-      user: session?.user || null,
-      isAdmin: session?.user?.id === process.env.ADMIN_UUID,
+      user: error ? null : user,
+      isAdmin: !error && !!user && !!process.env.ADMIN_UUID && user.id === process.env.ADMIN_UUID,
     },
   };
 }

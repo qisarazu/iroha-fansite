@@ -28,7 +28,7 @@ module.exports = {
   },
 };
 
-const { withSentryConfig } = require('@sentry/nextjs');
+const { withSentryConfig } = require('@sentry/nextjs/config');
 
 module.exports = withSentryConfig(module.exports, {
   org: process.env.SENTRY_ORG,

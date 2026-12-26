@@ -8,7 +8,8 @@ jobs:
   update-snapshots:
     if: ${{ github.event.issue.pull_request && github.event.comment.body == '/update-snapshots' }}
 
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.59.1-noble
 
     steps:
       - uses: xt0rted/pull-request-comment-branch@v2
@@ -27,8 +28,8 @@ jobs:
       - name: Installation
         run: npm ci
 
-      - name: Install Playwright
-        run: npx playwright install --with-deps
+      - name: Verify Playwright version matches the container
+        run: test "$(npx playwright --version)" = "Version 1.59.1"
 
       - name: Waiting for 200 from the Vercel Preview
         uses: patrickedqvist/wait-for-vercel-preview@v1.3.2

@@ -25,7 +25,10 @@
     "build-storybook": "storybook build",
     "chromatic": "npx chromatic --project-token=40e407e6fabc",
     "vercel-build": "prisma generate && prisma migrate deploy && next build",
-    "plop": "plop"
+    "plop": "plop",
+    "integration:start": "supabase start --workdir integration -x imgproxy,postgres-meta",
+    "integration:test": "node scripts/integration-test.mjs",
+    "integration:stop": "supabase stop --project-id iroha-fansite-integration --workdir integration"
   },
   "license": "MIT",
   "dependencies": {
@@ -43,7 +46,7 @@
     "@mui/x-data-grid": "^6.18.1",
     "@popperjs/core": "^2.11.8",
     "@prisma/client": "^5.5.2",
-    "@sentry/nextjs": "^10.51.0",
+    "@sentry/nextjs": "^10.78.2",
     "@supabase/auth-helpers-nextjs": "^0.10.0",
     "@supabase/auth-helpers-react": "^0.5.0",
     "@supabase/supabase-js": "^2.38.4",
@@ -111,6 +114,7 @@
     "prettier": "^3.0.3",
     "sass-loader": "^13.3.2",
     "storybook": "^7.5.3",
+    "supabase": "2.95.6",
     "tsx": "^4.0.0",
     "typescript": "^5.2.2",
     "vitest": "^0.34.6"
