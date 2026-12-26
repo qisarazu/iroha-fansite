@@ -122,6 +122,7 @@ test('再生済みの曲が終了すると次の曲へ移動する', async ({ pa
   await expect.poll(() => playerCalls(page)).toContainEqual({
     method: 'cueVideoById', args: [{ videoId: 'video-first', startSeconds: 10, endSeconds: 90 }],
   });
+  await expect(page.getByRole('button', { name: '次の曲', exact: true })).toBeEnabled();
   await emitState(page, 1);
   await emitState(page, 0);
   await expect(page).toHaveURL(/v=id-second/);
@@ -135,7 +136,12 @@ test('リピートが無効なとき最後の曲で次曲への移動を止め�
   await expect.poll(() => playerCalls(page)).toContainEqual({
     method: 'cueVideoById', args: [{ videoId: 'video-third', startSeconds: 30, endSeconds: 110 }],
   });
-  await expect(page.getByRole('button', { name: '次の曲', exact: true })).toHaveClass(/disabled/);
+  await expect(page.getByRole('button', { name: '次の曲', exact: true })).toBeDisabled();
+  const canFocus = await page.getByRole('button', { name: '次の曲', exact: true }).evaluate((button) => {
+    (button as HTMLButtonElement).focus();
+    return document.activeElement === button;
+  });
+  expect(canFocus).toBe(false);
   await emitState(page, 1);
   await expect(page.getByRole('button', { name: '停止', exact: true })).toBeVisible();
   await emitState(page, 0);
@@ -161,6 +167,7 @@ test('一覧リピート中は最後の曲の終了後に先頭へ戻る', async
   await expect.poll(() => playerCalls(page)).toContainEqual({
     method: 'cueVideoById', args: [{ videoId: 'video-third', startSeconds: 30, endSeconds: 110 }],
   });
+  await expect(page.getByRole('button', { name: '次の曲', exact: true })).toBeEnabled();
   await emitState(page, 1);
   await emitState(page, 0);
   await expect(page).toHaveURL(/v=id-first/);
