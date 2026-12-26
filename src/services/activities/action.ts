@@ -4,15 +4,15 @@ import { ActivityStatus, ActivityType } from '@prisma/client';
 import { createServerActionClient } from '@supabase/auth-helpers-nextjs';
 import { nanoid } from 'nanoid';
 import { revalidatePath } from 'next/cache';
-import { cookies } from 'next/headers';
 import sharp from 'sharp';
-import { coerce, custom, nativeEnum, nullable, object, string, type z } from 'zod';
+import { coerce, custom, nullable, object, string, z } from 'zod';
 
+import { cookieContext } from '../session/cookieContext';
 import { createActivity, deleteActivity, type DeleteActivityParams } from './server';
 
 const schema = object({
-  status: nativeEnum(ActivityStatus),
-  type: nativeEnum(ActivityType),
+  status: z.enum(ActivityStatus),
+  type: z.enum(ActivityType),
   title: string().min(1),
   thumbnail: custom<File>(),
   detailURL: string().url(),
@@ -33,7 +33,7 @@ type State = {
 };
 
 export async function createActivityAction(_: State, formData: FormData): Promise<State> {
-  const supabase = createServerActionClient({ cookies });
+  const supabase = createServerActionClient(await cookieContext());
   const {
     data: { user },
     error,
@@ -45,7 +45,7 @@ export async function createActivityAction(_: State, formData: FormData): Promis
   const validatedFields = schema.safeParse(Object.fromEntries(formData.entries()));
 
   if (!validatedFields.success) {
-    return { errors: validatedFields.error.flatten().fieldErrors, message: 'a' };
+    return { errors: z.flattenError(validatedFields.error).fieldErrors, message: 'a' };
   }
 
   const thumbnailBuffer = await validatedFields.data.thumbnail.arrayBuffer();
@@ -83,7 +83,7 @@ export async function createActivityAction(_: State, formData: FormData): Promis
 }
 
 export async function deleteActivityAction(params: DeleteActivityParams) {
-  const supabase = createServerActionClient({ cookies });
+  const supabase = createServerActionClient(await cookieContext());
   const {
     data: { user },
     error,

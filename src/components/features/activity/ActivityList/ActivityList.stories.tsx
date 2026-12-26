@@ -1,5 +1,5 @@
 import { ActivityStatus, ActivityType } from '@prisma/client';
-import type { Meta, StoryFn } from '@storybook/react';
+import type { Meta, StoryFn } from '@storybook/nextjs';
 
 import { ActivityList } from './ActivityList';
 

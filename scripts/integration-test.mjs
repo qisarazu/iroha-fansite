@@ -221,7 +221,7 @@ async function main() {
   console.log('Starting isolated Next.js test server on port 3001...');
   app = spawn(
     process.execPath,
-    [path.join(root, 'node_modules/next/dist/bin/next'), 'dev', '-p', String(appPort), '-H', '127.0.0.1'],
+    [path.join(root, 'node_modules/next/dist/bin/next'), 'dev', '--webpack', '-p', String(appPort), '-H', '127.0.0.1'],
     {
       cwd: tempDir,
       env: appEnv,

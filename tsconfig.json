@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "target": "es5",
+    "target": "ES2017",
     "lib": [
       "dom",
       "dom.iterable",
@@ -14,9 +14,10 @@
     "incremental": true,
     "esModuleInterop": true,
     "module": "esnext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
+    "paths": { "urlcat": ["./node_modules/urlcat/dist/index.d.ts"] },
     "resolveJsonModule": true,
-    "jsx": "preserve",
+    "jsx": "react-jsx",
     "noUnusedParameters": true,
     "isolatedModules": true,
     "ignoreDeprecations": "5.0",
@@ -29,6 +30,7 @@
   "include": [
     "next-env.d.ts",
     "src",
+    ".next/dev/types/**/*.ts",
     ".next/types/**/*.ts"
   ],
   "exclude": [

@@ -1,10 +1,8 @@
-/* eslint-disable @next/next/no-img-element */
 import { ImageResponse } from '@vercel/og';
-import type { NextConfig } from 'next';
 import type { NextRequest } from 'next/server';
 import type { CSSProperties, HTMLProps, ReactNode } from 'react';
 
-export const config: NextConfig = {
+export const config = {
   runtime: 'edge',
 };
 

@@ -75,6 +75,7 @@ async function callAction(id, args, session) {
   return fetch(new URL('/adminv2/activity', app), { method: 'POST', headers, body, redirect: 'manual' });
 }
 function createForm() {
+  // Next 16 encodes nested FormData fields with the React Flight prefix _<part>_.
   const body = new FormData();
   for (const [key, value] of Object.entries({
     status: 'ACTIVE',
@@ -86,8 +87,8 @@ function createForm() {
     endAt: '',
     endNote: '',
   }))
-    body.set(`1_${key}`, value);
-  body.set('1_thumbnail', new Blob([fixtureImage], { type: 'image/svg+xml' }), 'fixture.svg');
+    body.set(`_1_${key}`, value);
+  body.set('_1_thumbnail', new Blob([fixtureImage], { type: 'image/svg+xml' }), 'fixture.svg');
   body.set('0', JSON.stringify([{ message: null }, '$K1']));
   return body;
 }
@@ -215,14 +216,14 @@ describe('Activity Server Action・PostgREST RLS・Storage の権限', () => {
         headers: { cookie: sessionCookie(sessions.admin) },
       });
       assert.equal(response.status, 200, 'Administrator must be able to load the action page');
-      const bundle = readFileSync(
-        path.join(process.env.TEST_APP_DIR, '.next/server/app/adminv2/activity/page.js'),
-        'utf8',
+      const manifest = JSON.parse(
+        readFileSync(path.join(process.env.TEST_APP_DIR, '.next/dev/server/server-reference-manifest.json'), 'utf8'),
       );
-      const match = bundle.match(/__next_internal_action_entry_do_not_use__\s+(\{[^}]+\})/);
-      assert.ok(match, 'Could not resolve generated Server Action identifiers');
-      const mappings = JSON.parse(match[1]);
-      actionIds = Object.fromEntries(Object.entries(mappings).map(([id, name]) => [name, id]));
+      actionIds = Object.fromEntries(
+        Object.entries(manifest.node)
+          .filter(([, entry]) => entry.workers['app/adminv2/activity/page'])
+          .map(([id, entry]) => [entry.exportedName, id]),
+      );
       assert.ok(
         actionIds.createActivityAction && actionIds.deleteActivityAction,
         'Both action identifiers must be present',
