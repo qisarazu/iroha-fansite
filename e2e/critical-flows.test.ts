@@ -71,6 +71,23 @@ test('未ログインのプレイリストを作成し、再読み込み後も�
   await expect(page.getByText('テスト用プレイリスト')).toBeVisible();
 });
 
+test('検索結果がない場合は空の結果を表示し、リセットすると一覧に戻る', async ({ page }) => {
+  await mockThumbnailImages(page, 'test-video-id');
+  await page.route('**/api/singing-streams**', async (route) => {
+    const keyword = new URL(route.request().url()).searchParams.get('keyword');
+    await route.fulfill({ json: { data: keyword ? [] : [stream], nextCursor: null, hasNext: false } });
+  });
+  await page.goto('/singing-streams');
+  await expect(page.getByRole('heading', { name: 'テストの歌' })).toBeVisible();
+  await page.getByPlaceholder('曲名').fill('存在しない曲');
+  await page.getByRole('button', { name: '検索' }).click();
+  await expect(page.getByText('検索結果はありません')).toBeVisible();
+  await expect(page).toHaveURL(/keyword=/);
+  await page.getByRole('button', { name: 'フォームリセット' }).click();
+  await expect(page.getByRole('heading', { name: 'テストの歌' })).toBeVisible();
+  await expect(page).not.toHaveURL(/keyword=/);
+});
+
 test('未ログインでは管理ページに入れない', async ({ page }) => {
   await page.goto('/admin/songs');
   await expect(page).toHaveURL(/\/$/);

@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
+import { apiClient } from '../apiClient';
 import { createClient } from './local';
+
+vi.mock('../apiClient', () => ({ apiClient: vi.fn() }));
 
 vi.mock('@supabase/auth-helpers-nextjs', () => ({
   createPagesBrowserClient: () => ({
@@ -35,5 +38,26 @@ describe('未ログイン時のプレイリスト', () => {
     } finally {
       log.mockRestore();
     }
+  });
+
+  test('曲の追加、並び替え、削除が再読み込み後も保持される', async () => {
+    const client = createClient();
+    const created = await client<{ data: { id: string }[] }>('/api/playlists', 'post', { title: 'テスト', description: '' });
+    const id = created.data[0].id;
+    vi.mocked(apiClient).mockImplementation(async (url) => {
+      const musicId = String(url).split('/').pop();
+      return { data: { id: musicId, video: { thumbnailMediumUrl: `https://images.test/${musicId}.png` } } } as never;
+    });
+    await client(`/api/playlists/${id}/items`, 'post', { musicId: 'first' });
+    await client(`/api/playlists/${id}/items`, 'post', { musicId: 'second' });
+    type List = { data: { items: { id: string; musicId: string; position: number }[] } };
+    const before = await client<List>(`/api/playlists/${id}`);
+    expect(before.data.items.map((item) => item.musicId)).toEqual(['first', 'second']);
+    await client(`/api/playlists/${id}/items`, 'put', { sortedIds: before.data.items.map((item) => item.id).reverse() });
+    const sorted = await createClient()<List>(`/api/playlists/${id}`);
+    expect(sorted.data.items.map((item) => item.musicId)).toEqual(['second', 'first']);
+    await client(`/api/playlists/${id}/items/${sorted.data.items[0].id}`, 'delete');
+    const remaining = await createClient()<List>(`/api/playlists/${id}`);
+    expect(remaining.data.items.map((item) => [item.musicId, item.position])).toEqual([['first', 1]]);
   });
 });
