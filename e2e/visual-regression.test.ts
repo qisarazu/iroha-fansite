@@ -57,6 +57,9 @@ async function waitForVisibleImages(page: Page) {
 test.use({ locale: 'ja-JP', timezoneId: 'Asia/Tokyo' });
 
 test.beforeEach(async ({ page }) => {
+  // Keep the fallback fonts consistent with the stored screenshots.
+  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
+  await page.route('https://fonts.gstatic.com/**', (route) => route.abort());
   await page.clock.setFixedTime(new Date('2024-02-01T00:00:00.000Z'));
   await page.route('**/api/activities*', (route) =>
     route.fulfill({
