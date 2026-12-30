@@ -110,10 +110,11 @@
     "prettier": "^3.0.3",
     "sass-loader": "^13.3.2",
     "storybook": "^10.6.11",
-    "supabase": "2.95.6",
+    "supabase": "2.122.1",
     "tsx": "^4.0.0",
     "typescript": "^5.2.2",
-    "vitest": "^0.34.6"
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
   },
   "readme": "ERROR: No README data found!",
   "_id": "iroha-fansite@1.0.0"
