@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "",
   "private": true,
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
     "postinstall": "prisma generate",
     "dev": "next dev",
