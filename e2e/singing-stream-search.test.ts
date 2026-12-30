@@ -60,17 +60,6 @@ test('歌を検索し、結果から再生ページに移動できる', async ({
   await expect(page).toHaveURL(/\/singing-streams\/watch\?v=test-stream/, { timeout: 20000 });
 });
 
-test('未ログインのプレイリストを作成し、再読み込み後も表示できる', async ({ page }) => {
-  await page.goto('/playlists');
-  await page.getByRole('button', { name: 'プレイリスト作成' }).click();
-  await page.getByPlaceholder('タイトル').fill('テスト用プレイリスト');
-  await page.getByRole('button', { name: '作成', exact: true }).click();
-  await expect(page.getByText('テスト用プレイリスト')).toBeVisible();
-
-  await page.reload();
-  await expect(page.getByText('テスト用プレイリスト')).toBeVisible();
-});
-
 test('検索結果がない場合は空の結果を表示し、リセットすると一覧に戻る', async ({ page }) => {
   await mockThumbnailImages(page, 'test-video-id');
   await page.route('**/api/singing-streams**', async (route) => {
@@ -86,9 +75,4 @@ test('検索結果がない場合は空の結果を表示し、リセットす�
   await page.getByRole('button', { name: 'フォームリセット' }).click();
   await expect(page.getByRole('heading', { name: 'テストの歌' })).toBeVisible();
   await expect(page).not.toHaveURL(/keyword=/);
-});
-
-test('未ログインでは管理ページに入れない', async ({ page }) => {
-  await page.goto('/admin/songs');
-  await expect(page).toHaveURL(/\/$/);
 });

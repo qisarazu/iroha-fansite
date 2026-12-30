@@ -28,12 +28,19 @@
 依存関係のインストール後、次を実行します。
 
 ```sh
+# 型チェック
 npm run type-check
+# 静的解析
 npm run lint
+# 単体テスト
 npm test
+# 結合テスト用 Supabase を起動
 npm run integration:start
+# 認証・DB・ポリシーの結合テスト
 npm run integration:test
+# 結合テスト用 Supabase を停止
 npm run integration:stop
+# ブラウザでの E2E・画像差分テスト
 npm run test:e2e
 ```
 
