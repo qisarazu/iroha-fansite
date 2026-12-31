@@ -24,7 +24,10 @@ async function emitState(page: Page, state: number) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await mockThumbnailImages(page, 'visual');
+  await mockThumbnailImages(
+    page,
+    streams.map((stream) => stream.video.videoId),
+  );
   await page.route('**/api/singing-streams**', (route) => {
     const pathname = new URL(route.request().url()).pathname;
     if (pathname === '/api/singing-streams') {
@@ -66,6 +69,15 @@ test.beforeEach(async ({ page }) => {
         window.onYouTubeIframeAPIReady?.();`,
     }),
   );
+});
+
+test('各曲のプレイヤーに固定サムネイルが表示される', async ({ page }) => {
+  for (const stream of streams) {
+    await page.goto(`/singing-streams/watch?v=${stream.id}`);
+    const thumbnail = page.locator(`img[src*="${stream.video.videoId}"]:visible`).first();
+    await expect(thumbnail).toBeVisible();
+    await expect.poll(() => thumbnail.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  }
 });
 
 test('動画の ID と開始・終了位置を指定して読み込み、再生と停止を指示する', async ({ page }) => {
@@ -235,6 +247,12 @@ test('シャッフルボタンで現在の曲を維持したまま残りの曲�
 });
 
 test('プレイリストの曲順で連続再生し、最後の曲から先頭へリピートする', async ({ page }) => {
+  await page.route('**/api/singing-streams**', (route) => {
+    if (new URL(route.request().url()).pathname === '/api/singing-streams') {
+      return route.fulfill({ json: { data: [streams[2], streams[1], streams[0]], nextCursor: null, hasNext: false } });
+    }
+    return route.fallback();
+  });
   await page.addInitScript(() => {
     localStorage.setItem('repeatType', JSON.stringify('repeat'));
     localStorage.setItem(
