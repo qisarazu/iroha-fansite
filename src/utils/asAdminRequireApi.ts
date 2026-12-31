@@ -7,10 +7,11 @@ import { responseError } from '../lib/api/response-error';
 export const asAdminRequireApi = async (handler: NextApiHandler, req: NextApiRequest, res: NextApiResponse) => {
   const supabase = createPagesServerClient({ req, res });
   const {
-    data: { session },
-  } = await supabase.auth.getSession();
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
 
-  if (!session || session.user.id !== process.env.ADMIN_UUID) {
+  if (error || !user || !process.env.ADMIN_UUID || user.id !== process.env.ADMIN_UUID) {
     responseError(res, unauthorized());
     return;
   }

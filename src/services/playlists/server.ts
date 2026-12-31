@@ -283,8 +283,8 @@ export async function deletePlaylistItem(
       throw notFound();
     }
 
-    const itemToDelete = await prisma.playlistItem.findUnique({
-      where: { id: itemId },
+    const itemToDelete = await prisma.playlistItem.findFirst({
+      where: { id: itemId, playlistId, playlist: { ownerId } },
       select: { position: true, music: { select: { video: { select: { thumbnailMediumUrl: true } } } } },
     });
 
@@ -296,6 +296,7 @@ export async function deletePlaylistItem(
       prisma.playlistItem.updateMany({
         where: {
           playlistId,
+          playlist: { ownerId },
           position: { gt: itemToDelete.position },
         },
         data: {
@@ -305,7 +306,7 @@ export async function deletePlaylistItem(
         },
       }),
       prisma.playlistItem.delete({
-        where: { id: itemId },
+        where: { id: itemId, playlistId, playlist: { ownerId } },
       }),
     ]);
 
@@ -315,6 +316,7 @@ export async function deletePlaylistItem(
       throw error;
     }
     if (error instanceof PrismaClientKnownRequestError) {
+      if (error.code === 'P2025') throw notFound();
       throw internalServerError(`${[error.code]} Failed to delete playlist item`);
     }
     throw internalServerError('Failed to delete playlist item');

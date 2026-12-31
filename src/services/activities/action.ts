@@ -4,15 +4,15 @@ import { ActivityStatus, ActivityType } from '@prisma/client';
 import { createServerActionClient } from '@supabase/auth-helpers-nextjs';
 import { nanoid } from 'nanoid';
 import { revalidatePath } from 'next/cache';
-import { cookies } from 'next/headers';
 import sharp from 'sharp';
-import { coerce, custom, nativeEnum, nullable, object, string, type z } from 'zod';
+import { coerce, custom, nullable, object, string, z } from 'zod';
 
+import { cookieContext } from '../session/cookieContext';
 import { createActivity, deleteActivity, type DeleteActivityParams } from './server';
 
 const schema = object({
-  status: nativeEnum(ActivityStatus),
-  type: nativeEnum(ActivityType),
+  status: z.enum(ActivityStatus),
+  type: z.enum(ActivityType),
   title: string().min(1),
   thumbnail: custom<File>(),
   detailURL: string().url(),
@@ -33,16 +33,23 @@ type State = {
 };
 
 export async function createActivityAction(_: State, formData: FormData): Promise<State> {
+  const supabase = createServerActionClient(await cookieContext());
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+  if (error || !user || !process.env.ADMIN_UUID || user.id !== process.env.ADMIN_UUID) {
+    throw new Error('Unauthorized');
+  }
+
   const validatedFields = schema.safeParse(Object.fromEntries(formData.entries()));
 
   if (!validatedFields.success) {
-    return { errors: validatedFields.error.flatten().fieldErrors, message: 'a' };
+    return { errors: z.flattenError(validatedFields.error).fieldErrors, message: 'a' };
   }
 
   const thumbnailBuffer = await validatedFields.data.thumbnail.arrayBuffer();
   const thumbnail = await sharp(thumbnailBuffer).resize({ height: 90, fit: 'contain' }).toFormat('webp').toBuffer();
-
-  const supabase = createServerActionClient({ cookies });
 
   try {
     const res = await supabase.storage.from('activity-thumbnail').upload(`${nanoid()}.webp`, thumbnail, {
@@ -76,6 +83,14 @@ export async function createActivityAction(_: State, formData: FormData): Promis
 }
 
 export async function deleteActivityAction(params: DeleteActivityParams) {
+  const supabase = createServerActionClient(await cookieContext());
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+  if (error || !user || !process.env.ADMIN_UUID || user.id !== process.env.ADMIN_UUID) {
+    throw new Error('Unauthorized');
+  }
   await deleteActivity(params);
   revalidatePath('/adminv2/activity');
 }

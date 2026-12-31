@@ -9,28 +9,31 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.59.1-noble
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup node@lts
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: lts/*
+          node-version-file: .node-version
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Playwright
-        run: npx playwright install --with-deps
+      - name: Verify Playwright version matches the container
+        run: test "$(npx playwright --version)" = "Version 1.59.1"
 
       - name: Waiting for 200 from the Vercel Preview
         uses: patrickedqvist/wait-for-vercel-preview@v1.3.2
         id: waitFor200
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          max_timeout: 600
+          check_interval: 5
 
       - name: Run e2e test
         if: success()
@@ -39,7 +42,7 @@ jobs:
           PLAYWRIGHT_TEST_BASE_URL: ${{ steps.waitFor200.outputs.url }}
 
       - name: Upload the test result
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: playwright-report

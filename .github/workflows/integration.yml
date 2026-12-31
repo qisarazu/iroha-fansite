@@ -1,0 +1,31 @@
+name: Supabase integration tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Start isolated local Supabase
+        run: |
+          if ! npm run integration:start > "$RUNNER_TEMP/supabase-integration.log" 2>&1; then
+            echo "::error::Local Supabase failed to start. Re-run npm run integration:start locally for diagnostics."
+            exit 1
+          fi
+      - name: Test authentication and database
+        run: npm run integration:test
+      - name: Stop isolated Supabase
+        if: always()
+        run: npm run integration:stop

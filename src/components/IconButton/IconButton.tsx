@@ -13,6 +13,7 @@ export const IconButton = memo(
     <button
       {...props}
       className={clsx(styles.root, styles[size], className, { [styles['disabled']]: disabled })}
+      disabled={disabled}
       ref={ref}
     />
   )),

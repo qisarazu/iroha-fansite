@@ -1,18 +1,21 @@
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { getActivities } from '../../../services/activities/server';
+import { cookieContext } from '../../../services/session/cookieContext';
 import { CreateForm } from './components/CreateForm';
 import { List } from './components/List/List';
 
-export default async function Page() {
-  const supabase = createServerComponentClient({ cookies });
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
+export const dynamic = 'force-dynamic';
 
-  if (session?.user.id !== process.env.ADMIN_UUID) {
+export default async function Page() {
+  const supabase = createServerComponentClient(await cookieContext());
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+
+  if (error || !user || !process.env.ADMIN_UUID || user.id !== process.env.ADMIN_UUID) {
     redirect('/');
   }
 

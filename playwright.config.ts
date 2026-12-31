@@ -17,6 +17,7 @@ const config: PlaywrightTestConfig = {
     ? undefined
     : {
         command: 'npm run dev',
+        env: { PLAYWRIGHT_TEST: '1' },
         url: baseURL,
         timeout: 120 * 1000,
         reuseExistingServer: !process.env.CI,

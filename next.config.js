@@ -5,6 +5,7 @@ const path = require('path');
  */
 module.exports = {
   reactStrictMode: true,
+  devIndicators: process.env.PLAYWRIGHT_TEST ? false : undefined,
   images: {
     remotePatterns: [
       {
@@ -15,7 +16,7 @@ module.exports = {
     ],
   },
   sassOptions: {
-    includePaths: [path.join(__dirname, 'src/styles')],
+    loadPaths: [path.join(__dirname, 'src/styles')],
   },
   async redirects() {
     return [
@@ -28,17 +29,17 @@ module.exports = {
   },
 };
 
-const { withSentryConfig } = require('@sentry/nextjs');
+const { withSentryConfig } = require('@sentry/nextjs/config');
 
 module.exports = withSentryConfig(module.exports, {
   org: process.env.SENTRY_ORG,
   project: process.env.SENTRY_PROJECT,
   silent: !process.env.CI,
   widenClientFileUpload: true,
+  bundleSizeOptimizations: {
+    excludeDebugStatements: true,
+  },
   webpack: {
     automaticVercelMonitors: true,
-    treeshake: {
-      removeDebugLogging: true,
-    },
   },
 });
