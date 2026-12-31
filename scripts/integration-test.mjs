@@ -9,6 +9,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { PrismaClient } from '@prisma/client';
 import { createClient } from '@supabase/supabase-js';
 
+import { findActionUploads } from './integration-storage.mjs';
+
 const root = process.cwd();
 const projectId = 'iroha-fansite-integration';
 const supabaseCli = path.join(root, 'node_modules/.bin/supabase');
@@ -22,6 +24,7 @@ let testProcess;
 let interrupted = false;
 let admin;
 let prisma;
+let testAdminId;
 const users = [];
 const fixtureIds = {
   song: randomUUID(),
@@ -145,7 +148,7 @@ async function main() {
     sessions[role] = await createUser(role, env);
   }
   checkInterrupted();
-  const testAdminId = sessions.admin.user.id;
+  testAdminId = sessions.admin.user.id;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(testAdminId)) {
     throw new Error('Invalid local test administrator ID');
   }
@@ -309,24 +312,7 @@ try {
   if (prisma) {
     let objectPaths = [];
     try {
-      const actionActivities = await prisma.activity.findMany({
-        where: { title: fixtureIds.actionTitle },
-        select: { thumbnailURL: true },
-      });
-      objectPaths = actionActivities.flatMap(({ thumbnailURL }) => {
-        try {
-          const url = new URL(thumbnailURL);
-          const prefix = '/storage/v1/object/public/activity-thumbnail/';
-          const objectName = url.pathname.startsWith(prefix)
-            ? decodeURIComponent(url.pathname.slice(prefix.length))
-            : '';
-          return url.origin === 'http://127.0.0.1:55431' && /^[A-Za-z0-9_-]{21}\.webp$/.test(objectName)
-            ? [objectName]
-            : [];
-        } catch {
-          return [];
-        }
-      });
+      if (testAdminId) objectPaths = await findActionUploads(prisma, testAdminId);
     } catch (error) {
       console.error(`Could not locate Action test objects: ${error.message}`);
       process.exitCode = 1;

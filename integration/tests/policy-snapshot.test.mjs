@@ -57,22 +57,16 @@ it('本番のバケット設定とテスト用管理者 SELECT ポリシーを�
     { id: 'information-thumbnail', public: true, file_size_limit: null, allowed_mime_types: ['image/*'] },
   ]);
   const policies = await prisma.$queryRaw`
-    SELECT tablename, cmd, roles::text AS roles, qual, with_check
+    SELECT policyname, tablename, cmd, roles::text AS roles, qual, with_check
     FROM pg_catalog.pg_policies WHERE schemaname = 'storage' ORDER BY policyname`;
+  const condition = `((bucket_id = 'activity-thumbnail'::text) AND ((auth.uid())::text = '${adminId}'::text))`;
   assert.deepEqual(
-    policies.map((p) => [p.tablename, p.cmd, p.roles]),
+    policies.map((p) => [p.policyname, p.tablename, p.cmd, p.roles, p.qual, p.with_check]),
     [
-      ['objects', 'INSERT', '{public}'],
-      ['objects', 'UPDATE', '{public}'],
-      ['objects', 'DELETE', '{public}'],
-      ['objects', 'SELECT', '{authenticated}'],
+      ['admin 1ka2ege_0', 'objects', 'INSERT', '{public}', null, condition],
+      ['admin 1ka2ege_1', 'objects', 'UPDATE', '{public}', condition, null],
+      ['admin 1ka2ege_2', 'objects', 'DELETE', '{public}', condition, null],
+      ['integration_activity_thumbnail_admin_select', 'objects', 'SELECT', '{authenticated}', condition, null],
     ],
   );
-  for (const policy of policies) {
-    const condition = policy.cmd === 'INSERT' ? policy.with_check : policy.qual;
-    assert.ok(
-      condition.includes('activity-thumbnail') && condition.includes(adminId) && condition.includes('auth.uid()'),
-    );
-    assert.equal(policy.cmd === 'INSERT' ? policy.qual : policy.with_check, null);
-  }
 });

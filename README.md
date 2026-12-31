@@ -25,7 +25,7 @@
 
 ## テスト
 
-依存関係のインストール後、次を実行します。
+依存関係のインストール後、次を実行します。ローカル E2E には `.env.local` の `NEXT_PUBLIC_SUPABASE_URL` と `NEXT_PUBLIC_SUPABASE_ANON_KEY` が必要です。
 
 ```sh
 # 型チェック
@@ -41,6 +41,7 @@ npm run integration:test
 # 結合テスト用 Supabase を停止
 npm run integration:stop
 # ブラウザでの E2E・画像差分テスト
+npx playwright install --with-deps chromium webkit
 npm run test:e2e
 ```
 
@@ -48,7 +49,7 @@ npm run test:e2e
 
 結合テスト用 SQL はローカル専用です。本番設定を確認した時点のスナップショットに、テスト対象の変更を加えて使用します。本番へ適用しません。
 
-E2E と画像差分は対応環境で実行してください。画像差分を更新する際は、意図した表示変更を確認してから基準画像を更新します。
+画像差分は CI と同じ Playwright Docker イメージで確認し、基準画像を更新する際は意図した表示変更を確認します。
 
 ## Sentry の設定
 

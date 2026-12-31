@@ -7,7 +7,10 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 import { PrismaClient } from '@prisma/client';
 import { createClient } from '@supabase/supabase-js';
+import { nanoid } from 'nanoid';
 import sharp from 'sharp';
+
+import { findActionUploads } from '../../scripts/integration-storage.mjs';
 
 const api = new URL(process.env.TEST_SUPABASE_URL);
 const database = new URL(process.env.DATABASE_URL);
@@ -58,6 +61,32 @@ const referenceImage = await sharp({
 let actionIds;
 let adminCreateWorked = false;
 let adminDeleteWorked = false;
+
+it('DB に登録されなかった画像もテスト管理者が所有するものだけ後片付けできる', async () => {
+  const orphanPath = `${nanoid()}.webp`;
+  const unrelatedPath = `${nanoid()}.webp`;
+  const bucket = service.storage.from('activity-thumbnail');
+  try {
+    const orphan = await admin.storage.from('activity-thumbnail').upload(orphanPath, referenceImage, {
+      contentType: 'image/webp',
+    });
+    assert.ifError(orphan.error);
+    const unrelated = await bucket.upload(unrelatedPath, referenceImage, { contentType: 'image/webp' });
+    assert.ifError(unrelated.error);
+    assert.equal(await prisma.activity.count({ where: { thumbnailURL: { contains: orphanPath } } }), 0);
+
+    const objects = await findActionUploads(prisma, sessions.admin.user.id);
+    assert.ok(objects.includes(orphanPath));
+    assert.ok(!objects.includes(unrelatedPath));
+    const removed = await bucket.remove(objects.filter((name) => name === orphanPath));
+    assert.ifError(removed.error);
+    assert.ok((await bucket.download(orphanPath)).error);
+    assert.ifError((await bucket.download(unrelatedPath)).error);
+  } finally {
+    const result = await bucket.remove([orphanPath, unrelatedPath]);
+    assert.ifError(result.error);
+  }
+});
 
 function sessionCookie(session) {
   const value = JSON.stringify([session.access_token, session.refresh_token, null, null, null]);

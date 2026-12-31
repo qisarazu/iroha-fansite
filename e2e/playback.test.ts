@@ -69,14 +69,20 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('動画の ID と開始・終了位置を指定して読み込み、再生と停止を指示する', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('playedVideos', JSON.stringify({ 'video-first': 4102444800000 })));
+  await page.addInitScript(() =>
+    localStorage.setItem('playedVideos', JSON.stringify({ 'video-first': 4102444800000 })),
+  );
   await page.goto('/singing-streams/watch?v=id-first');
-  await expect.poll(() => playerCalls(page)).toContainEqual({
-    method: 'loadVideoById', args: [{ videoId: 'video-first', startSeconds: 10, endSeconds: 90 }],
-  });
+  await expect
+    .poll(() => playerCalls(page))
+    .toContainEqual({
+      method: 'loadVideoById',
+      args: [{ videoId: 'video-first', startSeconds: 10, endSeconds: 90 }],
+    });
   const calls = await playerCalls(page);
   expect(calls.find((call) => call.method === 'constructor')?.args[0]).toMatchObject({
-    host: 'https://www.youtube-nocookie.com', playerVars: { controls: 0, autoplay: 0 },
+    host: 'https://www.youtube-nocookie.com',
+    playerVars: { controls: 0, autoplay: 0 },
   });
   await page.getByRole('button', { name: '再生', exact: true }).click();
   await expect.poll(() => playerCalls(page)).toContainEqual({ method: 'playVideo', args: [] });
@@ -87,17 +93,28 @@ test('動画の ID と開始・終了位置を指定して読み込み、再生�
 
 test('初めて再生する動画は自動再生せず開始位置と終了位置を準備する', async ({ page }) => {
   await page.goto('/singing-streams/watch?v=id-first');
-  await expect.poll(() => playerCalls(page)).toContainEqual({
-    method: 'cueVideoById', args: [{ videoId: 'video-first', startSeconds: 10, endSeconds: 90 }],
-  });
+  await expect
+    .poll(() => playerCalls(page))
+    .toContainEqual({
+      method: 'cueVideoById',
+      args: [{ videoId: 'video-first', startSeconds: 10, endSeconds: 90 }],
+    });
+  await expect(page.getByRole('button', { name: '再生', exact: true })).toBeVisible();
+  const calls = await playerCalls(page);
+  expect(calls.some(({ method }) => method === 'loadVideoById' || method === 'playVideo')).toBe(false);
 });
 
 test('再生中に前の曲ボタンを押すと指定された開始位置に戻る', async ({ page }) => {
   await page.goto('/singing-streams/watch?v=id-first');
-  await expect.poll(() => playerCalls(page)).toContainEqual({
-    method: 'cueVideoById', args: [{ videoId: 'video-first', startSeconds: 10, endSeconds: 90 }],
+  await expect
+    .poll(() => playerCalls(page))
+    .toContainEqual({
+      method: 'cueVideoById',
+      args: [{ videoId: 'video-first', startSeconds: 10, endSeconds: 90 }],
+    });
+  await page.evaluate(() => {
+    (window as any).__setPlayerTime(17);
   });
-  await page.evaluate(() => { (window as any).__setPlayerTime(17); });
   await emitState(page, 1);
   await expect(page.getByRole('button', { name: '前の曲', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: '前の曲', exact: true }).click();
@@ -106,9 +123,12 @@ test('再生中に前の曲ボタンを押すと指定された開始位置に�
 
 test('リピートボタンで一覧・曲・解除を切り替えられる', async ({ page }) => {
   await page.goto('/singing-streams/watch?v=id-first');
-  await expect.poll(() => playerCalls(page)).toContainEqual({
-    method: 'cueVideoById', args: [{ videoId: 'video-first', startSeconds: 10, endSeconds: 90 }],
-  });
+  await expect
+    .poll(() => playerCalls(page))
+    .toContainEqual({
+      method: 'cueVideoById',
+      args: [{ videoId: 'video-first', startSeconds: 10, endSeconds: 90 }],
+    });
   await page.getByRole('button', { name: 'リピートを解除' }).click();
   await expect(page.getByRole('button', { name: 'プレイリストをリピート' })).toBeVisible();
   await page.getByRole('button', { name: 'プレイリストをリピート' }).click();
@@ -119,23 +139,32 @@ test('リピートボタンで一覧・曲・解除を切り替えられる', as
 
 test('再生済みの曲が終了すると次の曲へ移動する', async ({ page }) => {
   await page.goto('/singing-streams/watch?v=id-first');
-  await expect.poll(() => playerCalls(page)).toContainEqual({
-    method: 'cueVideoById', args: [{ videoId: 'video-first', startSeconds: 10, endSeconds: 90 }],
-  });
+  await expect
+    .poll(() => playerCalls(page))
+    .toContainEqual({
+      method: 'cueVideoById',
+      args: [{ videoId: 'video-first', startSeconds: 10, endSeconds: 90 }],
+    });
   await expect(page.getByRole('button', { name: '次の曲', exact: true })).toBeEnabled();
   await emitState(page, 1);
   await emitState(page, 0);
   await expect(page).toHaveURL(/v=id-second/);
-  await expect.poll(() => playerCalls(page)).toContainEqual({
-    method: 'cueVideoById', args: [{ videoId: 'video-second', startSeconds: 20, endSeconds: 100 }],
-  });
+  await expect
+    .poll(() => playerCalls(page))
+    .toContainEqual({
+      method: 'cueVideoById',
+      args: [{ videoId: 'video-second', startSeconds: 20, endSeconds: 100 }],
+    });
 });
 
 test('リピートが無効なとき最後の曲で次曲への移動を止める', async ({ page }) => {
   await page.goto('/singing-streams/watch?v=id-third');
-  await expect.poll(() => playerCalls(page)).toContainEqual({
-    method: 'cueVideoById', args: [{ videoId: 'video-third', startSeconds: 30, endSeconds: 110 }],
-  });
+  await expect
+    .poll(() => playerCalls(page))
+    .toContainEqual({
+      method: 'cueVideoById',
+      args: [{ videoId: 'video-third', startSeconds: 30, endSeconds: 110 }],
+    });
   await expect(page.getByRole('button', { name: '次の曲', exact: true })).toBeDisabled();
   const canFocus = await page.getByRole('button', { name: '次の曲', exact: true }).evaluate((button) => {
     (button as HTMLButtonElement).focus();
@@ -152,9 +181,12 @@ test('リピートが無効なとき最後の曲で次曲への移動を止め�
 test('曲のリピート中は終了時に開始位置へ戻る', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('repeatType', JSON.stringify('repeatOne')));
   await page.goto('/singing-streams/watch?v=id-first');
-  await expect.poll(() => playerCalls(page)).toContainEqual({
-    method: 'cueVideoById', args: [{ videoId: 'video-first', startSeconds: 10, endSeconds: 90 }],
-  });
+  await expect
+    .poll(() => playerCalls(page))
+    .toContainEqual({
+      method: 'cueVideoById',
+      args: [{ videoId: 'video-first', startSeconds: 10, endSeconds: 90 }],
+    });
   await emitState(page, 1);
   await emitState(page, 0);
   await expect.poll(() => playerCalls(page)).toContainEqual({ method: 'seekTo', args: [10] });
@@ -164,9 +196,12 @@ test('曲のリピート中は終了時に開始位置へ戻る', async ({ page 
 test('一覧リピート中は最後の曲の終了後に先頭へ戻る', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('repeatType', JSON.stringify('repeat')));
   await page.goto('/singing-streams/watch?v=id-third');
-  await expect.poll(() => playerCalls(page)).toContainEqual({
-    method: 'cueVideoById', args: [{ videoId: 'video-third', startSeconds: 30, endSeconds: 110 }],
-  });
+  await expect
+    .poll(() => playerCalls(page))
+    .toContainEqual({
+      method: 'cueVideoById',
+      args: [{ videoId: 'video-third', startSeconds: 30, endSeconds: 110 }],
+    });
   await expect(page.getByRole('button', { name: '次の曲', exact: true })).toBeEnabled();
   await emitState(page, 1);
   await emitState(page, 0);
@@ -174,21 +209,27 @@ test('一覧リピート中は最後の曲の終了後に先頭へ戻る', async
 });
 
 test('シャッフル時も現在の曲を先頭に残し、全曲を重複なく表示する', async ({ page }) => {
+  await page.addInitScript(() => {
+    Math.random = () => 0.999;
+  });
   await page.goto('/singing-streams/watch?v=id-second&shuffle=1');
   const list = page.locator('ul').filter({ has: page.getByRole('heading', { name: 'テスト曲2' }) });
   await expect(list.getByRole('heading')).toHaveCount(3);
-  await expect.poll(async () => (await list.getByRole('heading').allTextContents())[0]).toBe('テスト曲2');
+  await expect(list.getByRole('heading')).toHaveText(['テスト曲2', 'テスト曲3', 'テスト曲1']);
   const titles = await list.getByRole('heading').allTextContents();
   expect(titles[0]).toBe('テスト曲2');
   expect(titles.slice().sort()).toEqual(['テスト曲1', 'テスト曲2', 'テスト曲3']);
 });
 
 test('シャッフルボタンで現在の曲を維持したまま残りの曲を並び替える', async ({ page }) => {
+  await page.addInitScript(() => {
+    Math.random = () => 0.999;
+  });
   await page.goto('/singing-streams/watch?v=id-second');
   const list = page.locator('ul').filter({ has: page.getByRole('heading', { name: 'テスト曲2' }) });
   await expect(list.getByRole('heading')).toHaveText(['テスト曲1', 'テスト曲2', 'テスト曲3']);
   await page.locator('button[class*="shuffle"]').click();
-  await expect.poll(async () => (await list.getByRole('heading').allTextContents())[0]).toBe('テスト曲2');
+  await expect(list.getByRole('heading')).toHaveText(['テスト曲2', 'テスト曲3', 'テスト曲1']);
   const titles = await list.getByRole('heading').allTextContents();
   expect(titles.slice().sort()).toEqual(['テスト曲1', 'テスト曲2', 'テスト曲3']);
 });
@@ -196,28 +237,43 @@ test('シャッフルボタンで現在の曲を維持したまま残りの曲�
 test('プレイリストの曲順で連続再生し、最後の曲から先頭へリピートする', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('repeatType', JSON.stringify('repeat'));
-    localStorage.setItem('playlists', JSON.stringify([{
-      id: 'test-list', title: 'テスト用リスト', description: '', ownerId: '',
-      createdAt: '2024-01-01T00:00:00.000Z', updatedAt: '2024-01-01T00:00:00.000Z',
-      items: [
-        { id: 'item-third', musicId: 'id-third', position: 1 },
-        { id: 'item-first', musicId: 'id-first', position: 0 },
-      ],
-      thumbnailURLs: [],
-    }]));
+    localStorage.setItem(
+      'playlists',
+      JSON.stringify([
+        {
+          id: 'test-list',
+          title: 'テスト用リスト',
+          description: '',
+          ownerId: '',
+          createdAt: '2024-01-01T00:00:00.000Z',
+          updatedAt: '2024-01-01T00:00:00.000Z',
+          items: [
+            { id: 'item-third', musicId: 'id-third', position: 1 },
+            { id: 'item-first', musicId: 'id-first', position: 0 },
+          ],
+          thumbnailURLs: [],
+        },
+      ]),
+    );
   });
   await page.goto('/singing-streams/watch?v=id-first&playlist=test-list');
   const list = page.locator('ul').filter({ has: page.getByRole('heading', { name: 'テスト曲1' }) });
   await expect(list.getByRole('heading')).toHaveText(['テスト曲1', 'テスト曲3']);
-  await expect.poll(() => playerCalls(page)).toContainEqual({
-    method: 'cueVideoById', args: [{ videoId: 'video-first', startSeconds: 10, endSeconds: 90 }],
-  });
+  await expect
+    .poll(() => playerCalls(page))
+    .toContainEqual({
+      method: 'cueVideoById',
+      args: [{ videoId: 'video-first', startSeconds: 10, endSeconds: 90 }],
+    });
   await emitState(page, 1);
   await emitState(page, 0);
   await expect(page).toHaveURL(/v=id-third.*playlist=test-list/);
-  await expect.poll(() => playerCalls(page)).toContainEqual({
-    method: 'cueVideoById', args: [{ videoId: 'video-third', startSeconds: 30, endSeconds: 110 }],
-  });
+  await expect
+    .poll(() => playerCalls(page))
+    .toContainEqual({
+      method: 'cueVideoById',
+      args: [{ videoId: 'video-third', startSeconds: 30, endSeconds: 110 }],
+    });
   await emitState(page, 1);
   await emitState(page, 0);
   await expect(page).toHaveURL(/v=id-first.*playlist=test-list/);
